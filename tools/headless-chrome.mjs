@@ -2,7 +2,7 @@
 // Chrome DevTools Protocol. Each run gets a fresh, empty browser profile, so nobody is signed in and
 // localStorage starts empty. Set CHROME_PATH to use a specific browser.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -43,9 +43,22 @@ export async function openHeadlessPage({ onEvent } = {}) {
     '--window-size=1200,800',
     'about:blank',
   ]);
+  // Kills the browser with all its helper processes, then deletes the profile, before returning, so a script that
+  // exits right after still cleans up. (Killing only the main process left helpers holding profile files, and
+  // Windows never empties the temp folder: 7 GB of profiles piled up.)
   const close = () => {
-    browser.kill();
-    setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500); // after the browser lets go of it
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(browser.pid), '/T', '/F'], { stdio: 'ignore' });
+    else browser.kill('SIGKILL');
+    const pause = new Int32Array(new SharedArrayBuffer(4));
+    for (let i = 0; i < 50; i++) {
+      try {
+        rmSync(profile, { recursive: true, force: true });
+        return;
+      } catch {
+        Atomics.wait(pause, 0, 0, 100); // a dying helper still holds a file
+      }
+    }
+    console.error(`Could not delete browser profile ${profile}`);
   };
 
   try {
