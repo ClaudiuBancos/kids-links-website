@@ -37,7 +37,7 @@ export const sections = {
 			{ title: "Pokemon Uno", url: "https://pokemon-uno.netlify.app/", image: "PokemonUno.webp", style: "br-20" },
 			{ title: "Frozen Assets", url: "https://celestebancos.github.io/frozen-assets/", image: "FrozenAssets.png" },
 			{ title: "Nathan's Tixy", url: "https://celestebancos.github.io/tixy-quest/", image: "nathan_tixy.png", style: "br-20" },
-			{ title: "Lode Runner Web Game", url: "https://loderunnerwebgame.netlify.app/", image: "LodeRunner.png" },
+			{ title: "Lode Runner", url: "https://loderunner.claudiu.win/", image: "LodeRunner.png" },
 		],
 	},
 	"tools": {

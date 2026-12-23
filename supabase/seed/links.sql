@@ -26,7 +26,7 @@ insert into public.links_link (section_id, title, url, image, style, sort) value
 insert into public.links_link (section_id, title, url, image, style, sort) values ('6dc52f3a-6ea3-43fb-b8b1-0ecb7f4db592', 'Pokemon Uno', 'https://pokemon-uno.netlify.app/', 'PokemonUno.webp', 'br-20', 2);
 insert into public.links_link (section_id, title, url, image, style, sort) values ('6dc52f3a-6ea3-43fb-b8b1-0ecb7f4db592', 'Frozen Assets', 'https://celestebancos.github.io/frozen-assets/', 'FrozenAssets.png', null, 3);
 insert into public.links_link (section_id, title, url, image, style, sort) values ('6dc52f3a-6ea3-43fb-b8b1-0ecb7f4db592', 'Nathan''s Tixy', 'https://celestebancos.github.io/tixy-quest/', 'nathan_tixy.png', 'br-20', 4);
-insert into public.links_link (section_id, title, url, image, style, sort) values ('6dc52f3a-6ea3-43fb-b8b1-0ecb7f4db592', 'Lode Runner Web Game', 'https://loderunnerwebgame.netlify.app/', 'LodeRunner.png', null, 5);
+insert into public.links_link (section_id, title, url, image, style, sort) values ('6dc52f3a-6ea3-43fb-b8b1-0ecb7f4db592', 'Lode Runner', 'https://loderunner.claudiu.win/', 'LodeRunner.png', null, 5);
 -- tools
 insert into public.links_section (id, title, collapsed) values ('b3be1893-6514-4c35-b230-a25de8548762', 'Tools', false);
 insert into public.links_link (section_id, title, url, image, style, sort) values ('b3be1893-6514-4c35-b230-a25de8548762', 'Chrome Music Lab', 'https://musiclab.chromeexperiments.com/', 'ChromeMusicLab.png', null, 0);
