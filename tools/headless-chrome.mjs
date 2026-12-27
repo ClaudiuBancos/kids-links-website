@@ -3,7 +3,7 @@
 // localStorage starts empty. Set CHROME_PATH to use a specific browser.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,6 +26,21 @@ function findBrowser() {
   return found;
 }
 
+// Deletes the profiles of runs that were stopped before their close(): those where nothing has changed for a day.
+function deleteOldProfiles() {
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  for (const name of readdirSync(tmpdir())) {
+    if (!/^headless-test-\w{6}$/.test(name)) continue;
+    const folder = join(tmpdir(), name);
+    try {
+      const paths = [folder, ...readdirSync(folder, { recursive: true }).map((inside) => join(folder, inside))];
+      if (paths.every((path) => statSync(path).mtimeMs < dayAgo)) rmSync(folder, { recursive: true, force: true });
+    } catch {
+      // in use, or another run is deleting it
+    }
+  }
+}
+
 // Starts the browser and connects to its page. Returns:
 //   send(method, params): sends a DevTools Protocol command, resolves with its reply
 //   evaluate(expression): runs JS in the page (awaiting promises) and returns the value; throws if the JS throws
@@ -34,12 +49,14 @@ function findBrowser() {
 // Uncaught page errors are always printed.
 export async function openHeadlessPage({ onEvent } = {}) {
   const debugPort = 9300 + Math.floor(Math.random() * 600);
+  deleteOldProfiles();
   const profile = mkdtempSync(join(tmpdir(), 'headless-test-'));
   const browser = spawn(findBrowser(), [
     '--headless=new',
     `--remote-debugging-port=${debugPort}`,
     `--user-data-dir=${profile}`,
     '--no-first-run',
+    '--disable-extensions', // Adobe Acrobat adds its own to every new profile; a run closed meanwhile left up to 40 MB in the temp folder
     '--window-size=1200,800',
     'about:blank',
   ]);
