@@ -96,7 +96,6 @@ export const sections = {
 	"math": {
 		title: "Math Stuff",
 		links: [
-			{ title: "Kindergarten Math", url: "https://www.ixl.com/math/kindergarten", image: "KindergartenMath.png" },
 			{ title: "Money Drag", url: "https://teacher.gynzy.com/en-us/board?content=745", image: "homeschooling/money-drag.png" },
 		],
 	},
@@ -138,14 +137,17 @@ export const sections = {
 	},
 };
 
-const everybody = ["family-games", "tools", "chess", "typing", "misc-learning", "learning-games", "entertaining-games", "math", "reading", "ixl-math-games", "ixl-english-games"];
+const everybody = ["family-games", "tools", "chess", "typing", "misc-learning", "learning-games", "entertaining-games", "math", "reading"];
+const ixl = ["ixl-math-games", "ixl-english-games"]; // only for the kids who use IXL
 
 // `slug` is the address (/luke); "home" is the page at / for when nobody is signed in.
 // `name` labels it in the admin's list of pages; `owner` is the account's display name; the owner of an `admin` page can see and edit every page.
 export const pages = [
-	{ slug: "home", name: "Home", title: "Bancos Kids' Links", owner: null, sections: ["science", ...everybody] },
-	{ slug: "luke", name: "Luke", title: "Luke's Links", owner: "Luke", sections: ["luke-top", "science", ...everybody] },
-	{ slug: "nathan", name: "Nathan", title: "Nathan's Links", owner: "Nathan", sections: ["nathan-top", ...everybody] },
+	{ slug: "home", name: "Home", title: "Bancos Kids' Links", owner: null, sections: everybody },
+	{ slug: "luke", name: "Luke", title: "Luke's Links", owner: "Luke", sections: ["luke-top", "science", ...everybody, ...ixl] },
+	{ slug: "nathan", name: "Nathan", title: "Nathan's Links", owner: "Nathan", sections: ["nathan-top", ...everybody, ...ixl] },
 	{ slug: "daniel", name: "Daniel", title: "Daniel's Links", owner: "Daniel", sections: everybody },
+	{ slug: "lee", name: "Lee", title: "Lee's Links", owner: "Lee", sections: everybody },
+	{ slug: "cleo", name: "Cleo", title: "Cleo's Links", owner: "Cleo", sections: everybody },
 	{ slug: "claudiu", name: "Claudiu", title: "Claudiu's Links", owner: "Claudiu", admin: true, sections: ["tools"] },
 ];

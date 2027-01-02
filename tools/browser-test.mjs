@@ -1,11 +1,16 @@
 // Checks the site in headless Chrome: who sees which page, signing in and out, and that every
 // picture loads. Runs in test mode (?test), so it never signs in to Supabase or changes anything.
-//   node tools/browser-test.mjs      (or npm test)
+//   node tools/browser-test.mjs             (or npm test) everything, one part after the other
+//   node tools/browser-test.mjs live        only that part: live, kids or admin. Each has its own port, so they can run at once
 
 import { openHeadlessPage } from "./headless-chrome.mjs";
 import { startServer } from "./serve.mjs";
 
-const port = 8131;
+const parts = { live, kids, admin };
+const only = process.argv[2];
+if (only && !Object.hasOwn(parts, only)) throw new Error(`No part "${only}": use ${Object.keys(parts).join(", ")}`);
+
+const port = 8131 + (only ? Object.keys(parts).indexOf(only) : 0);
 const base = `http://localhost:${port}`;
 const server = await startServer(port);
 const page = await openHeadlessPage();
@@ -35,6 +40,7 @@ async function open(path) {
 const pathname = () => page.evaluate("location.pathname");
 const heading = () => page.evaluate(`document.querySelector("h1")?.textContent`);
 const linkTitles = () => page.evaluate(`[...document.querySelectorAll(".link-div p")].map((p) => p.textContent)`);
+const ixlLinks = () => page.evaluate(`document.querySelectorAll(".link-div a[href*='ixl.com']").length`);
 const dialogOpen = () => page.evaluate(`!!document.querySelector("dialog[open]")`);
 const navNames = () => page.evaluate(`[...document.querySelectorAll(".page-nav a")].map((a) => a.textContent)`);
 
@@ -84,12 +90,13 @@ async function brokenImages() {
 	return page.evaluate(`[...document.images].filter((img) => !img.naturalWidth).map((img) => img.getAttribute("src"))`);
 }
 
-try {
-	// The real database, signed out: only reads, before this tab is switched to test mode
+// The real database, signed out: only reads. Goes first, before this tab is switched to test mode
+async function live() {
 	await open("/");
 	await waitFor(`document.querySelectorAll(".link-div").length > 0`);
 	const liveLinks = await linkTitles();
-	check("live: home loads its links from Supabase", liveLinks.length > 40, String(liveLinks.length));
+	check("live: home loads its links from Supabase", liveLinks.length > 30, String(liveLinks.length));
+	check("live: home has no IXL links", (await ixlLinks()) === 0, String(await ixlLinks()));
 	check("live: signed out gets no personal links", !liveLinks.some((t) => /Daily Bancos|IXL Assignment/.test(t)));
 	check("live: not in test mode", !(await page.evaluate(`!!document.querySelector(".test-badge")`)));
 	await open("/luke");
@@ -106,13 +113,16 @@ try {
 	await clickButton("Try again");
 	await waitFor(`location.pathname !== "/blocked"`);
 	check("live: Try again won't go back to a site outside the family", await page.evaluate(`location.origin === ${JSON.stringify(base)}`), await page.evaluate("location.href"));
+}
 
-	// Test mode from here on. Signed out
+// Test mode: signed out, then each kid
+async function kids() {
 	await open("/?test");
 	check("home page shows", (await heading()) === "Bancos Kids' Links", await heading());
 	check("home has a Log in button", await page.evaluate(`[...document.querySelectorAll("button")].some((b) => b.textContent === "Log in")`));
 	const homeLinks = await linkTitles();
-	check("home has links", homeLinks.length > 40, String(homeLinks.length));
+	check("home has links", homeLinks.length > 30, String(homeLinks.length));
+	check("home has no IXL links", (await ixlLinks()) === 0, String(await ixlLinks()));
 	check("home has no personal links", !homeLinks.some((t) => /Daily Bancos|IXL Assignment/.test(t)), homeLinks.join(", "));
 	check("no admin page list when signed out", (await navNames()).length === 0);
 	const broken = await brokenImages();
@@ -133,6 +143,7 @@ try {
 	check("Luke's page shows", (await heading()) === "Luke's Links", await heading());
 	const lukeLinks = await linkTitles();
 	check("Luke sees his own links", lukeLinks.includes("Luke Daily Bancos") && lukeLinks.includes("Luke's IXL Assignment"));
+	check("Luke still has the IXL games", lukeLinks.includes("One Hundred Snowballs") && (await ixlLinks()) > 10, String(await ixlLinks()));
 	check("Luke doesn't see Nathan's links", !lukeLinks.some((t) => t.startsWith("Nathan Daily")));
 	check("Luke gets no page list", (await navNames()).length === 0);
 	await open(`/blocked?game=test-blocked&back=${encodeURIComponent(`${base}/luke`)}`);
@@ -158,15 +169,22 @@ try {
 	check("Nathan sees his own links", (await linkTitles()).includes("Nathan Daily Bancos"));
 	await signOut();
 
-	// Daniel
-	await signIn("daniel@test");
-	check("Daniel lands on his page", (await pathname()) === "/daniel" && (await heading()) === "Daniel's Links");
-	await signOut();
+	// The kids without IXL
+	for (const name of ["Daniel", "Lee", "Cleo"]) {
+		const slug = name.toLowerCase();
+		await signIn(`${slug}@test`);
+		check(`${name} lands on ${name}'s page`, (await pathname()) === `/${slug}` && (await heading()) === `${name}'s Links`, await pathname());
+		check(`${name} has links, none of them IXL`, (await linkTitles()).length > 30 && (await ixlLinks()) === 0, `${(await linkTitles()).length} links, ${await ixlLinks()} IXL`);
+		await signOut();
+	}
+}
 
-	// Claudiu, the admin
+// Test mode: Claudiu, the admin
+async function admin() {
+	await open("/?test");
 	await signIn("claudiu@test");
 	check("Claudiu lands on his page", (await pathname()) === "/claudiu", await pathname());
-	check("Claudiu gets the page list", (await navNames()).join() === "Home,Luke,Nathan,Daniel,Claudiu", (await navNames()).join());
+	check("Claudiu gets the page list", (await navNames()).join() === "Home,Luke,Nathan,Daniel,Lee,Cleo,Claudiu", (await navNames()).join());
 	await page.evaluate(`[...document.querySelectorAll(".page-nav a")].find((a) => a.textContent === "Luke").click()`);
 	await waitFor(`document.querySelector("h1")?.textContent === "Luke's Links"`);
 	check("Claudiu can open Luke's page", (await pathname()) === "/luke" && (await linkTitles()).includes("Luke Daily Bancos"));
@@ -260,6 +278,10 @@ try {
 	await signIn("luke@test");
 	check("Luke gets no Edit button", !(await page.evaluate(`[...document.querySelectorAll("button")].some((b) => b.textContent.includes("Edit"))`)));
 	await signOut();
+}
+
+try {
+	for (const [name, run] of Object.entries(parts)) if (!only || only === name) await run();
 } finally {
 	page.close();
 	server.close();

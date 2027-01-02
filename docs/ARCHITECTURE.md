@@ -2,7 +2,7 @@
 
 Picture links for the kids, with a page per person. Build-free: Preact, htm and supabase-js load as ES modules from esm.sh (pinned versions, mapped to bare names by an import map in `index.html`). Hosted on Netlify, publishing the repo folder as it is.
 
-The links live in Supabase (project "Bancos Family Database", the same accounts as the platformer game). `/` is the home page for when nobody is signed in; `/luke`, `/nathan`, `/daniel` are only for that kid; `/claudiu` is the admin's page, who can open every page and edit them all in place.
+The links live in Supabase (project "Bancos Family Database", the same accounts as the platformer game). `/` is the home page for when nobody is signed in; `/luke`, `/nathan`, `/daniel`, `/lee`, `/cleo` are only for that kid; `/claudiu` is the admin's page, who can open every page and edit them all in place.
 
 ## The page
 - `index.html` — Page shell and import map; renders `App`. Paths are root-absolute so they load at `/luke` too.
@@ -30,6 +30,6 @@ The links live in Supabase (project "Bancos Family Database", the same accounts 
 
 ## Tools
 - `tools/serve.mjs` — Local server that serves `index.html` for every address, like Netlify (`npm run dev`, port 8130). VS Code's Live Server can't do that.
-- `tools/browser-test.mjs` — `npm test`: headless Chrome checks of the routing, signing in and out, and the admin's editing (all in test mode), plus a signed-out read of the real database.
+- `tools/browser-test.mjs` — `npm test`: headless Chrome checks of the routing, signing in and out, and the admin's editing (all in test mode), plus a signed-out read of the real database. Three independent parts (`live`, `kids`, `admin`): give one's name to run only that, or start all three at once to finish sooner.
 - `tools/headless-chrome.mjs` — Opens headless Chrome (or Edge) over the DevTools Protocol (from the platformer game).
 - `tools/make-seed.mjs` — `data/links.js` → `supabase/seed/links.sql`.
