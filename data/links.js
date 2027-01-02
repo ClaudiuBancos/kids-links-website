@@ -48,7 +48,7 @@ export const sections = {
 			{ title: "Google Chat", url: "https://mail.google.com/", image: "GoogleChat.png" },
 			{ title: "Google Maps", url: "https://maps.google.com/", image: "GoogleMaps.png", style: "br-20" },
 			{ title: "Google Earth", url: "https://earth.google.com/", image: "GoogleEarth.png", style: "br-20" },
-			{ title: "Groceries", url: "https://groceries.claudiu.win/", image: "https://groceries.claudiu.win/icons/icon-512.png?v=2" },
+			{ title: "Groceries", url: "https://groceries.claudiu.win/", image: "Groceries.png" },
 		],
 	},
 	"chess": {
