@@ -146,6 +146,10 @@ async function kids() {
 	check("Luke still has the IXL games", lukeLinks.includes("One Hundred Snowballs") && (await ixlLinks()) > 10, String(await ixlLinks()));
 	check("Luke doesn't see Nathan's links", !lukeLinks.some((t) => t.startsWith("Nathan Daily")));
 	check("Luke gets no page list", (await navNames()).length === 0);
+	check("the heading and Sign out share a row", await page.evaluate(`(() => {
+		const middle = (selector) => { const box = document.querySelector(selector).getBoundingClientRect(); return box.top + box.height / 2; };
+		return Math.abs(middle("h1") - middle(".account")) < 2;
+	})()`));
 	await open(`/blocked?game=test-blocked&back=${encodeURIComponent(`${base}/luke`)}`);
 	check("a kid on the blocked page isn't sent to their own page", (await pathname()) === "/blocked", await pathname());
 	await clickButton("Try again");

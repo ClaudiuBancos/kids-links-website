@@ -7,7 +7,7 @@ The links live in Supabase (project "Bancos Family Database", the same accounts 
 ## The page
 - `index.html` — Page shell and import map; renders `App`. Paths are root-absolute so they load at `/luke` too.
 - `_redirects` — Netlify: every address that isn't a file serves `index.html`.
-- `App.js` — Picks the page from the address and sends people where they're allowed (a kid only to their own page; signed out, someone's page asks you to log in). Draws the top bar: Log in / Sign out, and for the admin the list of pages and the Edit switch.
+- `App.js` — Picks the page from the address and sends people where they're allowed (a kid only to their own page; signed out, someone's page asks you to log in). Draws the top bar: the page's heading, Log in / Sign out, and for the admin the list of pages and the Edit switch.
 - `router.js` — `usePath()`, `navigate()`, `NavLink` (links between pages without reloading).
 - `auth.js` — The Supabase client, `signIn`/`signOut`, `useUser()` (`{ id, name }` from the account's display name). Also **test mode**: `?test` on localhost signs anyone in by name (luke@test, any password) without Supabase, for the rest of that tab. The sign-in is kept in a cookie (`@supabase/ssr`), set for all of `claudiu.win` on the real site, which the platformer and the retro card game share: signing in or out on one does it on all three. A sign-in left in localStorage from before is moved into it. (`../retro-card-game/tools/shared-sign-in-check.ts` checks all three together.)
 - `config.js` — The Supabase URL and publishable key (public by design).

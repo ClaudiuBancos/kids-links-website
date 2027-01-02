@@ -11,7 +11,7 @@ import { listPages, ownsPage } from "./store.js";
 const html = htm.bind(h);
 
 // The shell: picks the page from the address, sends people where they're allowed to be, and draws
-// the bar at the top (Log in / Sign out; for the admin, every page and the Edit switch).
+// the bar at the top (the page's heading, Log in / Sign out; for the admin, every page and the Edit switch).
 //   /         the home page, for when nobody is signed in. A signed-in kid is sent to their own page.
 //   /luke     Luke's page: only for Luke, and for the admin (Claudiu). Signed out, it asks you to log in.
 //   /blocked  where a family game sends a kid a parent has blocked (components/Blocked.js). Open to everyone.
@@ -81,13 +81,14 @@ export default function App() {
 
 	return html`
 		<header class="top-bar">
-			<nav class="page-nav">
-				${mine?.admin &&
-				pages.map(
+			<h1>${shown.title}</h1>
+			${mine?.admin &&
+			html`<nav class="page-nav">
+				${pages.map(
 					(p) => html`<${NavLink} key=${p.slug} href=${p.slug === "home" ? "/" : `/${p.slug}`}
 						class=${p.slug === shown.slug ? "current" : ""}>${p.name}<//>`,
 				)}
-			</nav>
+			</nav>`}
 			<div class="account">
 				${testMode && html`<span class="test-badge">Test mode</span>`}
 				${mine?.admin &&
@@ -98,7 +99,6 @@ export default function App() {
 			</div>
 		</header>
 
-		<h1>${shown.title}</h1>
 		<${Page} key=${`${shown.slug}:${user?.id ?? ""}`} page=${shown} pages=${pages}
 			editing=${editing && !!mine?.admin} onPagesChanged=${refresh} />
 
